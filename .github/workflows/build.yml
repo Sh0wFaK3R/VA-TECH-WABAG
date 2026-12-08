@@ -6,35 +6,41 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: saddle-build
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 20}
+        with: {node-version: 22}
       - run: npm install
       - run: npm run vendor
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exe
-          path: dist/*.exe
+          path: saddle-build/dist/*.exe
   android:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: saddle-build
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 20}
-      - uses: actions/setup-java@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: '17'}
       - run: npm install
       - run: npm run vendor
       - run: npx cap add android
       - run: npx cap sync android
       - run: chmod +x gradlew && ./gradlew assembleDebug
-        working-directory: android
+        working-directory: saddle-build/android
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: saddle-build/android/app/build/outputs/apk/debug/app-debug.apk
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [windows, android]
