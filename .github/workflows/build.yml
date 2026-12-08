@@ -41,16 +41,16 @@ jobs:
         with:
           name: android-apk
           path: saddle-build/android/app/build/outputs/apk/debug/app-debug.apk
-      release:
-        needs: [windows, android]
-        runs-on: ubuntu-latest
-        permissions:
-          contents: write
-        steps:
-          - uses: actions/download-artifact@v4
-            with: {path: out}
-          - uses: softprops/action-gh-release@v2
-            with:
-              tag_name: v1.${{ github.run_number }}
-              name: Saddle Template v1.${{ github.run_number }}
-              files: 'out/**/*'
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: out}
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Saddle Template v1.${{ github.run_number }}
+          files: 'out/**/*'
