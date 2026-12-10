@@ -18,7 +18,9 @@
   body{margin:0;background:var(--paper);color:var(--ink);font:clamp(15px,1.6vw + 11px,17px)/1.65 Tahoma,"Segoe UI",Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   main{max-width:1040px;margin:0 auto;padding:0 clamp(10px,3vw,24px) 60px}
   .top{background:linear-gradient(135deg,#0b6e6e,#0f3d4a);color:#fff;margin:0 calc(-1 * clamp(10px,3vw,24px)) 18px;padding:clamp(16px,4vw,30px) clamp(14px,4vw,32px);border-radius:0 0 18px 18px}
-  .top h1{margin:0;font-size:clamp(1.25rem,3.6vw,1.9rem);line-height:1.35}.top p{margin:6px 0 0;opacity:.9;font-size:clamp(.9rem,2.2vw,1rem)}
+  .top{position:relative}.top select{position:absolute;inset-inline-end:14px;top:12px;width:auto;min-height:36px;margin:0;padding:4px 10px}
+  #stage{touch-action:pan-y;cursor:grab}
+  .top h1{margin:0;padding-inline-end:110px;font-size:clamp(1.25rem,3.6vw,1.9rem);line-height:1.35}.top p{margin:6px 0 0;opacity:.9;font-size:clamp(.9rem,2.2vw,1rem)}
   h2{font-size:clamp(1.05rem,2.4vw,1.25rem);margin:26px 0 8px;color:var(--brand2)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,3vw,20px);margin-bottom:14px}
   .card h2{margin-top:0}
@@ -65,7 +67,7 @@
   <div class="noprint"><button id="bInstall" hidden>تثبيت كتطبيق</button>
     <p id="iosHint" class="note" hidden>على الآيفون: زرار المشاركة (Share) ثم «Add to Home Screen».</p>
     <div id="net" class="msg warn" hidden>مفيش إنترنت دلوقتي: الحساب والشرح شغالين، والـ PDF شغال لو فتحت التطبيق قبل كده وفي نت.</div></div>
-  <header class="top"><h1>حاسبة شبلونة الوصلة الجانبية (الولادة)</h1><p>تقص ماسورة فرعية وتركبها على ماسورة رئيسية بزاوية 90° — بالأرقام وبالرسم المتحرك، خطوة بخطوة.</p></header>
+  <header class="top"><select id="lang" data-keep aria-label="Language"><option value="ar">العربية</option><option value="en">English</option></select><h1>حاسبة شبلونة الوصلة الجانبية (الولادة)</h1><p>تقص ماسورة فرعية وتركبها على ماسورة رئيسية بزاوية 90° — بالأرقام وبالرسم المتحرك، خطوة بخطوة.</p></header>
 
   <section class="noprint card">
     <div class="grid">
@@ -82,7 +84,7 @@
       <label>وضع الربع<small>للوصلة العمودية: اطبع ربع الشبلونة وكرره 4 مرات حوالين الماسورة</small><input id="quarter" type="checkbox" style="width:auto"></label>
     </div>
     <div class="grid" style="margin-top:12px">
-      <label>عدد العلامات حوالين الفرعية<small>16 مناسب لمعظم الشغل، و32 أدق</small><select id="div"><option>8</option><option selected>16</option><option>32</option></select></label>
+      <label>عدد العلامات حوالين الفرعية<small>16 مناسب لمعظم الشغل، 32 أدق، و12 أو 8 أسرع</small><select id="div"><option>8</option><option>12</option><option selected>16</option><option>32</option></select></label>
     </div>
     <div class="grid" style="margin-top:12px">
       <label>صيغة تحميل الشبلونة الكاملة<small>PDF للطباعة، أو SVG صورة تتفتح في أي متصفح</small><select id="fmt"><option value="pdf">PDF</option><option value="svg">SVG</option></select></label>
@@ -108,6 +110,8 @@
   <section id="out" class="card" hidden>
     <h2>النتائج</h2>
     <div class="res" id="res"></div>
+    <h2>تقسيم محيط الفرعية</h2>
+    <div class="res" id="divres"></div><p class="note" id="divnote"></p>
     <h2>جدول القياسات</h2>
     <p class="note">«عمق القص» = المسافة اللي هتقيسها من طرف الماسورة المقطوع مستقيم لحد خط القص، وفيها حافة الأمان.</p>
     <div class="scroll"><table id="tbl"></table></div>
@@ -125,6 +129,7 @@
       <button id="gPrev">السابق</button>
       <button class="main" id="gPlay">تشغيل</button>
       <button id="gNext">التالي</button>
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="g3d" checked style="width:auto;min-height:0;margin:0">عرض ثلاثي الأبعاد (3D) — اسحب الرسم لتدويره</label>
       <label style="display:flex;align-items:center;gap:6px">السرعة
         <select id="gSpeed" style="width:auto"><option value="0.6">بطيء</option><option value="1" selected>عادي</option><option value="1.6">سريع</option></select></label>
     </div>
@@ -146,6 +151,139 @@ function setPaper() {
 }
 const f = v => v.toFixed(2);
 let G = null;                                   // آخر نتائج محسوبة
+
+/* ============ اللغة: عربي / English ============ */
+let LANG = 'ar';
+const tx = (a, e) => LANG === 'en' ? e : a;
+const EN = {
+  "16 مناسب لمعظم الشغل، 32 أدق، و12 أو 8 أسرع": "16 suits most jobs, 32 is more precise, 12 or 8 are quicker",
+  "90 = عمودي (الأشهر)": "90 = perpendicular (most common)",
+  "PDF للطباعة، أو SVG صورة تتفتح في أي متصفح": "PDF for printing, or an SVG image that opens in any browser",
+  "«عمق القص» = المسافة اللي هتقيسها من طرف الماسورة المقطوع مستقيم لحد خط القص، وفيها حافة الأمان.": "\"Cut depth\" = the distance you measure from the square-cut pipe end to the cut line, including the safety edge.",
+  "أقل عرض لشريط الهالك — بيسهّل الإمساك والتعليم": "Minimum width of the scrap strip — makes handling and marking easier",
+  "اتجاه الورق": "Paper orientation",
+  "احسب": "Calculate",
+  "اختياري": "Optional",
+  "اختياري — بيملا القطر، وراجع القطر الفعلي بالمتر": "Optional — fills the diameter; verify the actual diameter with a tape",
+  "اسم الشغلانة (مثال: خط 3 - فرعية 8 بوصة)": "Job name (e.g. Line 3 - 8\" branch)",
+  "التالي": "Next",
+  "الخطوات": "Steps",
+  "الرسم توضيحي مش بمقياس رسم، لكن الأرقام المكتوبة فيه هي أرقام شغلك الفعلية.": "The drawing is illustrative (not to scale), but the numbers in it are your actual job numbers.",
+  "السابق": "Previous",
+  "السرعة": "Speed",
+  "الصفحة الواحدة بمقاس الشبلونة نفسها بالظبط (1:1): اطبعها في مكتب طباعة/بلوتر أو على A3/A2 حسب «أصغر ورقة تكفي» في النتائج.": "The single page is exactly the template size (1:1): print it at a print shop/plotter or on A3/A2 according to \"smallest paper that fits\" in the results.",
+  "الماسورة الكبيرة اللي هتتركب عليها الفرعية": "The large pipe the branch will be fitted on",
+  "الماسورة اللي هتتقص وتتركب": "The pipe that gets cut and fitted",
+  "النتائج": "Results",
+  "بطيء": "Slow",
+  "تثبيت كتطبيق": "Install as an app",
+  "تشغيل": "Play",
+  "تقسيم على صفحات A4 (للطباعة في البيت)": "Split across A4 pages (home printing)",
+  "تقسيم محيط الفرعية": "Branch circumference division",
+  "تقص ماسورة فرعية وتركبها على ماسورة رئيسية بزاوية 90° — بالأرقام وبالرسم المتحرك، خطوة بخطوة.": "Cut a branch pipe and fit it on a main pipe at 90° — with numbers and an animated guide, step by step.",
+  "جدول القياسات": "Measurement table",
+  "حاسبة شبلونة الوصلة الجانبية (الولادة)": "Branch Connection Template Calculator",
+  "حافة أمان (مم)": "Safety edge (mm)",
+  "حجم الورق": "Paper size",
+  "حفظ": "Save",
+  "حمّل شبلونة الفتحة كاملة (صفحة واحدة)": "Download full opening template (one page)",
+  "حمّل شبلونة الفرعية كاملة (صفحة واحدة)": "Download full branch template (one page)",
+  "حمّل ورقة القياس (صفحة واحدة)": "Download cut sheet (one page)",
+  "رسم متحرك لخطوات تعليم وقص الفرعية والهيدر": "Animation of the marking and cutting steps for the branch and main pipe",
+  "زاوية الوصلة (درجة)": "Joint angle (degrees)",
+  "سريع": "Fast",
+  "شرح بالفيديو المتحرك — خطوة بخطوة بأرقام شغلك": "Animated walkthrough — step by step with your numbers",
+  "شغلاناتي المحفوظة": "My saved jobs",
+  "شكل ورقة الفتحة على الماسورة الرئيسية": "Opening template shape on the main pipe",
+  "شكل ورقة الفرعية (تقريبي — الحقيقي في الـ PDF)": "Branch template shape (approximate — the real one is in the PDF)",
+  "صيغة تحميل الشبلونة الكاملة": "Full template download format",
+  "طباعة": "Print",
+  "طولي": "Portrait",
+  "عادي": "Normal",
+  "عدد العلامات حوالين الفرعية": "Number of marks around the branch",
+  "عرض ثلاثي الأبعاد (3D) — اسحب الرسم لتدويره": "3D view — drag the drawing to rotate it",
+  "عرضي": "Landscape",
+  "على الآيفون: زرار المشاركة (Share) ثم «Add to Home Screen».": "On iPhone: tap Share, then \"Add to Home Screen\".",
+  "قطر الماسورة الرئيسية من بره (مم)": "Main pipe outside diameter (mm)",
+  "قطر الماسورة الفرعية من بره (مم)": "Branch pipe outside diameter (mm)",
+  "للوصلة العمودية: اطبع ربع الشبلونة وكرره 4 مرات حوالين الماسورة": "For perpendicular joints: print one quarter of the template and repeat it 4 times around the pipe",
+  "مفيش إنترنت دلوقتي: الحساب والشرح شغالين، والـ PDF شغال لو فتحت التطبيق قبل كده وفي نت.": "No internet right now: calculation and guide work; PDF works if you opened the app online before.",
+  "مقاس جاهز للماسورة الرئيسية": "Standard size for the main pipe",
+  "مقاس جاهز للماسورة الفرعية": "Standard size for the branch pipe",
+  "مولّد شبلونات وصلة الولادة (Saddle / Stub-on)": "Saddle / Stub-on Branch Template Generator",
+  "وضع الربع": "Quarter mode",
+  "نصف قطر الرئيسية": "Main pipe radius",
+  "نصف قطر الفرعية": "Branch pipe radius",
+  "أقصى عمق قص في الفرعية": "Maximum cut depth on the branch",
+  "مقاس ورقة الفرعية (طول اللفة × العرض)": "Branch template size (wrap length × width)",
+  "مقاس ورقة الفتحة (على طول الماسورة × حوالين المحيط)": "Opening template size (along pipe × around pipe)",
+  "أصغر ورقة تكفي شبلونة الفرعية": "Smallest paper that fits the branch template",
+  "أصغر ورقة تكفي شبلونة الفتحة": "Smallest paper that fits the opening template",
+  "أكبر من A0 — استخدم وضع الربع أو بلوتر رول": "Larger than A0 — use quarter mode or a roll plotter",
+  "أكبر من A0": "Larger than A0",
+  "عدد الصفحات": "Number of pages",
+  "(منها تعليمات)": "(including instructions)",
+  "عدد العلامات حوالين الماسورة": "Number of marks around the pipe",
+  "عدد الأجزاء في كل ربع (90°)": "Parts in each quarter (90°)",
+  "زاوية الجزء الواحد": "Angle of one part",
+  "محيط الفرعية": "Branch circumference",
+  "المسافة بين كل علامة والتانية": "Distance between one mark and the next",
+  "طول ربع المحيط (من 0 لـ 90°)": "Quarter circumference (0 to 90°)",
+  "العلامة": "Mark",
+  "الزاوية (درجة)": "Angle (deg)",
+  "المسافة من العلامة 0 (مم)": "Distance from mark 0 (mm)",
+  "المسافة من خط الربع (مم)": "Distance from quarter line (mm)",
+  "عمق القص من طرف الماسورة (مم)": "Cut depth from pipe end (mm)",
+  "فتح": "Open",
+  "حذف": "Delete",
+  "مفيش شغلانات محفوظة لسه.": "No saved jobs yet.",
+  "القطران متساويان: يُفضّل استخدام Reinforcement Pad، والقص هنا حدّي.": "The diameters are equal: a reinforcement pad is recommended, and the cut here is borderline.",
+  "الزاوية مش 90°: اتجاه العلامات مهم (العلامة 0 على الجانب الأوسع من الوصلة). جرّب على كرتون قبل القص.": "The angle is not 90°: the direction of the marks matters (mark 0 on the wider side of the joint). Test on cardboard before cutting.",
+  "وضع الربع شغال مع زاوية 90° فقط، اتجاهل.": "Quarter mode works with a 90° angle only; ignored.",
+  "قطر الفرعية لازم يكون أصغر من أو يساوي قطر الهيدر.": "The branch diameter must be smaller than or equal to the main pipe diameter.",
+  "كل القيم لازم تكون أكبر من صفر.": "All values must be greater than zero.",
+  "الزاوية لازم تكون بين 10 و 90 درجة (للزاوية الأكبر من 90 استخدم 180 − الزاوية).": "The angle must be between 10 and 90 degrees (for angles over 90 use 180 − angle).",
+  "مكتبة jsPDF لم تُحمَّل — تأكد من الاتصال بالإنترنت.": "The jsPDF library did not load — check your internet connection.",
+  "مكتبة jsPDF لم تُحمَّل — جرّب صيغة SVG أو اتصل بالإنترنت.": "The jsPDF library did not load — try SVG format or connect to the internet.",
+  "احفظ أو شارك الملف": "Save or share the file",
+  "أداة قطع": "Cutting tool",
+  "اطوي للنص": "Fold in half",
+  "الفتحة البيضاوي": "The oval opening",
+  "الماسورة الرئيسية": "Main pipe",
+  "الماسورة الفرعية": "Branch pipe",
+  "المحيط": "Circumference",
+  "حوالين المحيط ↕": "around the pipe ↕",
+  "فتحة الفرعية": "Branch opening",
+  "خط القمة": "Top line",
+  "زيادة": "Extra",
+  "شريط ورق": "Paper strip",
+  "طرف الفرعية متقص زي فم السمكة": "Branch end cut fish-mouth shaped",
+  "قسّم لـ 3 بالمتر": "Divide into 3 with a tape",
+  "لحام": "Weld",
+  "ماركر / طباشير": "Marker / chalk",
+  "متر مرن أو خيط": "Flexible tape or string",
+  "مركز الفرعية": "Branch centre",
+  "مسطرة معدن": "Metal rule",
+  "هالك": "Scrap",
+  "← محور الهيدر →": "← main pipe axis →",
+  "✂ قص على الخط الأحمر": "✂ Cut on the red line",
+  "90° قطع مربع": "90° square cut",
+  "وصّل النقاط بخط ناعم": "Join the dots smoothly"
+};
+let KEYS = null;
+const trs = s => { KEYS = KEYS || Object.keys(EN).sort((a, b) => b.length - a.length); let o = s; for (const k of KEYS) if (o.includes(k)) o = o.split(k).join(EN[k]); return o; };
+const T = s => LANG === 'en' ? trs(s) : s;
+const ORIG = new WeakMap(), AR_RE = /[\u0600-\u06FF]/;
+function applyLang() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'en' ? 'ltr' : 'rtl';
+  const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT), nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE)$/.test(p.nodeName) || (p.closest && p.closest('[data-keep]'))) return;
+    let o = ORIG.get(n); if (o == null) { if (!AR_RE.test(n.nodeValue)) return; o = n.nodeValue; ORIG.set(n, o); }
+    n.nodeValue = LANG === 'en' ? trs(o) : o; });
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(e => ['placeholder', 'aria-label'].forEach(a => { if (!e.hasAttribute(a)) return;
+    const k = 'o_' + a.replace('-', ''); if (e.dataset[k] == null) { if (!AR_RE.test(e.getAttribute(a))) return; e.dataset[k] = e.getAttribute(a); }
+    e.setAttribute(a, LANG === 'en' ? trs(e.dataset[k]) : e.dataset[k]); }));
+}
 
 /* ============ الحسابات (كلها بالمليمتر) ============ */
 function compute(D, d, m, bd, q) {
@@ -209,10 +347,13 @@ function show(g) {
     ['أصغر ورقة تكفي شبلونة الفرعية', fitOf(g.sadW, g.sadH) || 'أكبر من A0 — استخدم وضع الربع أو بلوتر رول'], ['أصغر ورقة تكفي شبلونة الفتحة', fitOf(g.holeW, g.holeH) || 'أكبر من A0'],
     ['عدد الصفحات', (1 + pageCount(g.sadW, g.sadH) + pageCount(g.holeW, g.holeH)) + ' (منها تعليمات)']
   ].map(([k, v]) => `<div>${k}: <b>${v} mm</b></div>`.replace(' mm</b>', /صفحات|ورقة/.test(k) ? '</b>' : ' mm</b>')).join('');
-  let h = '<tr><th>مكان العلامة حوالين الماسورة (درجة)</th><th>المسافة من العلامة 0 (مم)</th><th>عمق القص من طرف الماسورة (مم)</th></tr>';
-  [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180].forEach(a => {
-    const th = a * Math.PI / 180; h += `<tr><td>${a}°</td><td>${f(g.r * th)}</td><td>${f(g.w(th))}</td></tr>`;
-  });
+  const n = +$('div').value, C = TAU * g.r, q = n / 4, ang = k => String(+(360 * k / n).toFixed(2));
+  $('divres').innerHTML = [['عدد العلامات حوالين الماسورة', n], ['عدد الأجزاء في كل ربع (90°)', q], ['زاوية الجزء الواحد', ang(1) + '°'], ['محيط الفرعية', f(C) + ' mm'],
+    ['المسافة بين كل علامة والتانية', f(C / n) + ' mm'], ['طول ربع المحيط (من 0 لـ 90°)', f(C / 4) + ' mm']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+  $('divnote').textContent = tx(`قيس المسافات بمتر مرن ملفوف على سطح الماسورة (قوس)، مش بمسطرة مستقيمة. مثال: من العلامة 0 للعلامة 1 = ${f(C / n)} مم. قسّم الماسورة الأول أرباع (0 و90 و180 و270)، وفي كل ربع ${q} أجزاء.`,
+    `Measure with a flexible tape wrapped on the pipe surface (arc), not a straight ruler. Example: mark 0 to mark 1 = ${f(C / n)} mm. First split the pipe into quarters (0, 90, 180, 270); each quarter has ${q} parts.`);
+  let h = '<tr><th>العلامة</th><th>الزاوية (درجة)</th><th>المسافة من العلامة 0 (مم)</th><th>المسافة من خط الربع (مم)</th><th>عمق القص من طرف الماسورة (مم)</th></tr>';
+  for (let k = 0; k < n; k++) h += `<tr><td>${k}</td><td>${ang(k)}°</td><td>${f(C * k / n)}</td><td>${f((k % q) * C / n)}</td><td>${f(g.w(TAU * k / n))}</td></tr>`;
   $('tbl').innerHTML = h;
   $('pv1').innerHTML = previewSvg(g.saddle, g.sadW, g.sadH, 'width:100%;height:auto;max-height:200px');
   $('pv2').innerHTML = previewSvg(g.hole, g.holeW, g.holeH, 'height:320px;width:auto;max-width:100%');
@@ -355,11 +496,29 @@ async function saveBlob(blob, name) {
   if (C && C.isNativePlatform && C.isNativePlatform()) {          // داخل APK: نحفظ في الكاش ونفتح قائمة المشاركة/الحفظ
     const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
     const w = await C.Plugins.Filesystem.writeFile({path: name, data: b64, directory: 'CACHE'});
-    await C.Plugins.Share.share({title: name, url: w.uri, dialogTitle: 'احفظ أو شارك الملف'});
+    await C.Plugins.Share.share({title: name, url: w.uri, dialogTitle: T('احفظ أو شارك الملف')});
     return;
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
+
+const hasAr = s => /[\u0600-\u06FF]/.test(s), hexc = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+/* كتابة نص في الـ PDF: الإنجليزي نص عادي، والعربي بيترسم كصورة (المتصفح بيشكّل الحروف صح) */
+function put(doc, s, x, y, o = {}) {
+  const size = o.size || 3.5, col = o.color || '#000000', al = o.align || 'left';
+  if (LANG === 'ar' && hasAr(s)) {
+    const PX = 14, c = document.createElement('canvas'), ctx = c.getContext('2d'), fs = size * PX, font = `${o.bold ? 'bold ' : ''}${fs}px Tahoma, Arial, sans-serif`;
+    ctx.font = font; const w = Math.ceil(ctx.measureText(s).width) + 4; c.width = w; c.height = Math.ceil(fs * 1.5);
+    ctx.font = font; ctx.fillStyle = col; ctx.direction = 'rtl'; ctx.textAlign = 'left'; ctx.fillText(s, 2, fs * 1.1);
+    const wm = w / PX; doc.addImage(c.toDataURL('image/png'), 'PNG', al === 'center' ? x - wm / 2 : al === 'right' ? x - wm : x, y - fs * 1.1 / PX, wm, c.height / PX);
+  } else { doc.setFont('helvetica', o.bold ? 'bold' : 'normal'); doc.setFontSize(size * 2.835); doc.setTextColor(...hexc(col)); doc.text(s, x, y, {align: al}); }
+}
+function wrapTxt(doc, s, maxMm, size, bold) {
+  if (LANG === 'ar') { const PX = 14, ctx = document.createElement('canvas').getContext('2d'), out = []; let cur = ''; ctx.font = `${size * PX}px Tahoma, Arial, sans-serif`;
+    s.split(' ').forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (cur && ctx.measureText(t).width / PX > maxMm) { out.push(cur); cur = wd; } else cur = t; }); out.push(cur); return out; }
+  doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size * 2.835); return doc.splitTextToSize(s, maxMm);
 }
 
 /* ============ شبلونة كاملة في صفحة واحدة بمقاسها الحقيقي (1:1) ============ */
@@ -371,18 +530,22 @@ function sheetPrims(g, which) {
   for (let x = 10; x < W; x += 10) line(x, 0, x, H, '#dcdcdc', 0.1);
   for (let y = 10; y < H; y += 10) line(0, y, W, y, '#dcdcdc', 0.1);
   [[0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]].forEach(e => line(e[0], e[1], e[2], e[3], '#000000', 0.3));
+  const AL = LANG === 'ar' ? 'right' : 'left', XT = LANG === 'ar' ? W + M : 0;
   if (sad) {
-    for (let k = 0; k <= (g.q ? 2 : 8); k++) { const x = g.r * k * Math.PI / 4; line(x, 0, x, 6, '#777777', 0.25); text(x, 11, k * 45 + ' deg', 3, '#555555', 'center'); }
-    text(W / 2, 20, 'TOP EDGE = pipe SQUARE END.  Scrap is ABOVE the red curve', 3.5, '#555555', 'center');
+    const n = +$('div').value, q = n / 4, C = TAU * g.r;
+    for (let k = 0; k <= (g.q ? q : n); k++) { const x = C * k / n, w = g.w(TAU * k / n);
+      line(x, 0, x, w, '#0b6e6e', 0.25); text(x, 5, String(k), 4, '#0b6e6e', 'center'); text(x, 9.5, String(+(360 * k / n).toFixed(2)) + '°', 2.8, '#555555', 'center'); text(x, Math.min(w + 4.2, H + 4.2), f(w), 2.8, '#c8102e', 'center'); }
+    text(W / 2, 17, tx('الحافة العلوية = طرف الماسورة المقطوع مستقيم. الهالك فوق الخط الأحمر', 'TOP EDGE = pipe SQUARE END. Scrap is ABOVE the red curve'), 3.2, '#555555', 'center');
   } else {
-    line(W / 2, 0, W / 2, H, '#777777', 0.25); line(0, H / 2, W, H / 2, '#777777', 0.25); text(W / 2, H / 2 - 3, 'CENTRE', 3.5, '#555555', 'center');
+    line(W / 2, 0, W / 2, H, '#777777', 0.25); line(0, H / 2, W, H / 2, '#777777', 0.25); text(W / 2, H / 2 - 3, tx('المركز', 'CENTRE'), 3.5, '#555555', 'center');
   }
-  T.push([M, 9, `${sad ? 'BRANCH PIPE template' : 'MAIN PIPE opening template'} | ${f(W)} x ${f(H)} mm | scale 1:1 | pipes ${g.D} / ${g.d} mm`, 4.2, '#000000', 'left']);
+  T.push([XT + M, 9, tx(`${sad ? 'شبلونة الماسورة الفرعية' : 'شبلونة فتحة الماسورة الرئيسية'}${g.q ? ' (ربع واحد — اقلبها للربع اللي بعده)' : ''} | ${f(W)} × ${f(H)} مم | مقياس 1:1`,
+    `${sad ? 'BRANCH PIPE template' : 'MAIN PIPE opening template'}${g.q ? ' (ONE QUARTER - flip it for the next quarter)' : ''} | ${f(W)} x ${f(H)} mm | scale 1:1`), 4.2, '#000000', AL]);
   const y0 = M + H + 11, rl = PWm >= 130 ? 100 : 50;                                     // مسطرة المعايرة
   L.push([M, y0, M + rl, y0, '#000000', 0.4]);
   for (let k = 0; k <= rl / 10; k++) L.push([M + k * 10, y0, M + k * 10, y0 + (k === 0 || k === rl / 10 ? 4 : 2), '#000000', 0.3]);
-  T.push([M, y0 + 8, `Measure with a ruler - must be exactly ${rl} mm`, 3.5, '#000000', 'left']);
-  T.push([M, y0 + 13, 'Print at 100% / Actual Size - do NOT use Fit to Page', 3.5, '#c8102e', 'left']);
+  T.push([XT + M, y0 + 8, tx(`قِس بمسطرة — لازم يكون ${rl} مم بالظبط`, `Measure with a ruler - must be exactly ${rl} mm`), 3.5, '#000000', AL]);
+  T.push([XT + M, y0 + 13, tx('اطبع بمقياس 100% (Actual Size) — ممنوع Fit to Page', 'Print at 100% / Actual Size - do NOT use Fit to Page'), 3.5, '#c8102e', AL]);
   return {PWm, PHm, L, T, curve: poly.map(p => [p[0] + M, p[1] + M])};
 }
 function sheetPdf(g, which) {
@@ -391,7 +554,7 @@ function sheetPdf(g, which) {
   P.L.forEach(l => { doc.setDrawColor(...hex(l[4])); doc.setLineWidth(l[5]); doc.line(l[0], l[1], l[2], l[3]); });
   doc.setDrawColor(200, 16, 46); doc.setLineWidth(0.5);
   for (let i = 0; i < P.curve.length - 1; i++) doc.line(P.curve[i][0], P.curve[i][1], P.curve[i + 1][0], P.curve[i + 1][1]);
-  P.T.forEach(t => { doc.setFontSize(t[3] * 2.835); doc.setTextColor(...hex(t[4])); doc.text(t[2], t[0], t[1], {align: t[5]}); });
+  P.T.forEach(t => put(doc, t[2], t[0], t[1], {size: t[3], color: t[4], align: t[5]}));
   return doc.output('blob');
 }
 function sheetSvg(g, which) {
@@ -399,7 +562,8 @@ function sheetSvg(g, which) {
   let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(P.PWm)}mm" height="${f(P.PHm)}mm" viewBox="0 0 ${f(P.PWm)} ${f(P.PHm)}"><rect width="100%" height="100%" fill="#ffffff"/>`;
   P.L.forEach(l => o += `<line x1="${f(l[0])}" y1="${f(l[1])}" x2="${f(l[2])}" y2="${f(l[3])}" stroke="${l[4]}" stroke-width="${l[5]}"/>`);
   o += `<polyline points="${P.curve.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="none" stroke="#c8102e" stroke-width="0.5"/>`;
-  P.T.forEach(t => o += `<text x="${f(t[0])}" y="${f(t[1])}" font-size="${t[3]}" fill="${t[4]}" text-anchor="${anchor[t[5]]}" font-family="Arial,sans-serif">${t[2].replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`);
+  P.T.forEach(t => { const rtl = LANG === 'ar' && hasAr(t[2]), an = rtl ? {left: 'end', center: 'middle', right: 'start'}[t[5]] : anchor[t[5]];
+    o += `<text x="${f(t[0])}" y="${f(t[1])}" font-size="${t[3]}" fill="${t[4]}" text-anchor="${an}" ${rtl ? 'direction="rtl"' : ''} font-family="Tahoma,Arial,sans-serif">${t[2].replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`; });
   return o + '</svg>';
 }
 function oneSheet(which) {
@@ -409,61 +573,37 @@ function oneSheet(which) {
   if (!window.jspdf) { $('msg').innerHTML += '<div class="msg err">مكتبة jsPDF لم تُحمَّل — جرّب صيغة SVG أو اتصل بالإنترنت.</div>'; return; }
   saveBlob(sheetPdf(g, which), name + '.pdf');
 }
-/* ============ ورقة قياس واحدة (طريقة الإحداثيات): من غير شبلونة كبيرة ولا لزق ============ */
+/* ============ ورقة قياس واحدة (طريقة الإحداثيات) — عربي / English ============ */
 function makeSheet(g, n) {
-  const {jsPDF} = window.jspdf;
-  const doc = new jsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
+  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'}), ar = LANG === 'ar', X = ar ? 200 : 10, al = ar ? 'right' : 'left', C = TAU * g.r, q = n / 4;
   let y = 14;
-  const para = (t, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); const L = doc.splitTextToSize(t, 190); doc.text(L, 10, y); y += L.length * 4.1 + 0.9; };
-  doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.text('Cut Sheet - Stub-on Saddle (single page)', 10, y); y += 7;
-  doc.setFontSize(8.5);
-  para(`Main pipe OD ${g.D} mm | Branch OD ${g.d} mm | angle ${g.bd} deg | min waste ring ${g.m} mm | max cutback ${f(g.maxCut)} mm`);
-  para(`Branch circumference = pi x ${g.d} = ${f(TAU * g.r)} mm. These are NUMBERS: print at any scale, no 1:1 needed.`);
-  y += 1.5;
-  para('A. BRANCH PIPE (the pipe that gets cut)', true);
-  [`1. Cut the branch pipe SQUARE, longer than needed by at least the waste ring (${g.m} mm).`,
-   '2. Wrap a paper strip around the pipe, mark the overlap and cut it to the exact circumference. Fold it in half repeatedly to get ' + n + ' equal parts.',
-   '3. Wrap the strip back with its edge flush to the square end. Transfer the fold marks to the pipe and draw lines parallel to the pipe axis. Number them 0..' + (n - 1) + ' (0 = valley line, deepest cut).',
-   '4. On each numbered line measure the DEPTH from the square end (table A) along the pipe axis and mark a point.',
-   '5. Join the points with a smooth curve (flexible batten or strip). Cut on the curve: the part between the curve and the square end is scrap.'].forEach(t => para(t));
-  y += 1;
-  para('B. MAIN PIPE OPENING', true);
-  [g.bd === 90 ? '1. Draw the top line (crown) along the main pipe with a string or angle iron. Mark the branch centre point on it.'
-               : '1. Draw the top line (crown) along the main pipe. Mark the left edge of the hole on it (angle <> 90: X is measured from the left edge).',
-   g.bd === 90 ? '2. Mark stations along the top line at the X distances of table B (both sides of the centre) and draw a line around the main pipe at each one.'
-               : '2. Mark each X of table B from the left edge along the top line and draw a line around the main pipe at each one.',
-   '3. On each station line measure with a flexible tape the ARC length along the surface, UP and DOWN from the top line, by the Y of table B, and mark points.',
-   '4. Join the points with a smooth curve to get the oval hole. Cut on the curve.'].forEach(t => para(t));
-  y += 2;
-
-  // الجدول A: عمق القص عند كل تقسيم
-  const ty = y + 4, hole90 = g.bd === 90;
-  const rowsA = Array.from({length: n}, (_, k) => { const th = k * TAU / n;
-    return [k, (360 * k / n).toFixed(1).replace(/\.0$/, ''), f(g.r * th), f(g.w(th))]; });
+  const para = (s, o = {}) => { const size = o.size || 2.9; wrapTxt(doc, s, 190, size, o.bold).forEach(l => { put(doc, l, X, y, {size, align: al, bold: o.bold}); y += size * 1.5; }); y += 0.7; };
+  para(tx('ورقة قياس — وصلة جانبية (صفحة واحدة)', 'Cut Sheet - Branch Connection (single page)'), {size: 5.4, bold: true}); y += 1;
+  para(tx(`قطر الرئيسية ${g.D} مم | قطر الفرعية ${g.d} مم | الزاوية ${g.bd}° | حافة الأمان ${g.m} مم | أقصى عمق قص ${f(g.maxCut)} مم`, `Main pipe OD ${g.D} mm | Branch OD ${g.d} mm | angle ${g.bd} deg | safety edge ${g.m} mm | max cut depth ${f(g.maxCut)} mm`));
+  para(tx(`محيط الفرعية = π × ${g.d} = ${f(C)} مم، مقسوم ${n} علامة (كل ${f(C / n)} مم على سطح الماسورة، ${q} أجزاء في كل ربع). الأرقام قياسات: اطبع بأي مقياس.`,
+    `Branch circumference = pi x ${g.d} = ${f(C)} mm, split into ${n} marks (${f(C / n)} mm apart along the surface, ${q} parts per quarter). These are measurements: print at any scale.`));
+  Guide.steps().forEach((o, i) => { if (i < 2 || i > 11) return;
+    if (i === 2) para(tx('أ. الماسورة الفرعية (اللي هتتقص)', 'A. BRANCH PIPE (the pipe that gets cut)'), {bold: true, size: 3.4});
+    if (i === 8) para(tx('ب. فتحة الماسورة الرئيسية', 'B. MAIN PIPE OPENING'), {bold: true, size: 3.4});
+    para(`${i < 8 ? i - 1 : i - 7}. ${o.c}`); });
+  const ty = y + 5, hole90 = g.bd === 90, ang = k => String(+(360 * k / n).toFixed(2));
+  const rowsA = Array.from({length: n}, (_, k) => [k, ang(k), f(C * k / n), f((k % q) * C / n), f(g.w(TAU * k / n))]);
+  const colsA = [{h: tx('علامة', 'Mark'), w: 12}, {h: tx('زاوية', 'Angle'), w: 16}, {h: tx('من الصفر', 'From 0'), w: 22}, {h: tx('من الربع', 'From qtr'), w: 22}, {h: tx('العمق', 'Depth'), w: 20}];
   let rowsB, colsB;
-  if (hole90) {   // محطات X منتظمة، Y = R·asin(√(r²−x²)/R)
-    const step = [2.5, 5, 10, 20, 25, 50].find(v => g.r / v <= 12) || 50, xs = [];
-    for (let x = 0; x < g.r - 1e-6; x += step) xs.push(x); xs.push(g.r);
+  if (hole90) { const step = [2.5, 5, 10, 20, 25, 50].find(v => g.r / v <= 12) || 50, xs = []; for (let x = 0; x < g.r - 1e-6; x += step) xs.push(x); xs.push(g.r);
     rowsB = xs.map(x => [f(x), f(g.R * Math.asin(Math.min(1, Math.sqrt(Math.max(0, g.r * g.r - x * x)) / g.R)))]);
-    colsB = [{h: 'Along pipe +/- (mm)', w: 46}, {h: 'Around pipe up/down (mm)', w: 46}];
-  } else {        // زاوية مائلة: نقاط عند نفس تقسيمات θ
-    rowsB = Array.from({length: n}, (_, k) => { const p = g.hole[k * (N / n)]; return [k, f(p[0]), f(p[1] - g.holeH / 2)]; });
-    colsB = [{h: '#', w: 14}, {h: 'X from left edge', w: 40}, {h: 'Y from top line (+/-)', w: 38}];
-  }
-  const colsA = [{h: 'Mark', w: 14}, {h: 'Angle (deg)', w: 22}, {h: 'From mark 0', w: 26}, {h: 'Cut depth', w: 30}];
+    colsB = [{h: tx('على طول الماسورة ± (مم)', 'Along pipe +/- (mm)'), w: 46}, {h: tx('حوالين الماسورة لفوق/تحت (مم)', 'Around pipe up/down (mm)'), w: 46}];
+  } else { rowsB = Array.from({length: n}, (_, k) => { const pt = g.hole[Math.round(k * N / n)]; return [k, f(pt[0]), f(pt[1] - g.holeH / 2)]; });
+    colsB = [{h: tx('علامة', 'Mark'), w: 14}, {h: tx('X من الحافة', 'X from edge'), w: 40}, {h: tx('Y من الخط ±', 'Y from line +/-'), w: 38}]; }
   const rh = Math.min(4.8, (284 - ty) / (Math.max(rowsA.length, rowsB.length) + 1));
-  const table = (x0, title, cols, rows) => {
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text(title, x0, ty - 1.5);
-    doc.setFontSize(7.5); let yy = ty, xx = x0;
-    cols.forEach(c => { doc.setFillColor(233, 237, 240); doc.rect(xx, yy, c.w, rh, 'FD'); doc.text(c.h, xx + c.w / 2, yy + rh * 0.7, {align: 'center'}); xx += c.w; });
-    doc.setFont('helvetica', 'normal');
-    rows.forEach(rw => { yy += rh; xx = x0; rw.forEach((v, i) => { doc.rect(xx, yy, cols[i].w, rh); doc.text(String(v), xx + cols[i].w / 2, yy + rh * 0.7, {align: 'center'}); xx += cols[i].w; }); });
-  };
-  table(10, 'Table A - Branch pipe: cut depth (mm)', colsA, rowsA);
-  table(108, hole90 ? 'Table B - Main pipe: opening points (mm)' : 'Table B - Main pipe: hole points (mm)', colsB, rowsB);
+  const table = (x0, title, cols, rows) => { const tw = cols.reduce((a, c) => a + c.w, 0);
+    put(doc, title, ar ? x0 + tw : x0, ty - 1.5, {size: 3, bold: true, align: al});
+    let yy = ty, xx = x0; cols.forEach(c => { doc.setFillColor(233, 237, 240); doc.rect(xx, yy, c.w, rh, 'FD'); put(doc, c.h, xx + c.w / 2, yy + rh * .7, {size: 2.4, bold: true, align: 'center'}); xx += c.w; });
+    rows.forEach(rw => { yy += rh; xx = x0; rw.forEach((v, i) => { doc.rect(xx, yy, cols[i].w, rh); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(0); doc.text(String(v), xx + cols[i].w / 2, yy + rh * .7, {align: 'center'}); xx += cols[i].w; }); }); };
+  table(10, tx('جدول أ — الفرعية: عمق القص (مم)', 'Table A - Branch pipe: cut depth (mm)'), colsA, rowsA);
+  table(108, hole90 ? tx('جدول ب — الرئيسية: نقط الفتحة (مم)', 'Table B - Main pipe: opening points (mm)') : tx('جدول ب — الرئيسية: نقط الفتحة', 'Table B - Main pipe: hole points'), colsB, rowsB);
   saveBlob(doc.output('blob'), `cutsheet_${g.D}x${g.d}.pdf`);
 }
-
 
 /* ============ دليل مرئي متحرك (Motion guide) — بيتبني من أرقام الحساب ============ */
 const Guide = (() => {
@@ -491,83 +631,164 @@ const Guide = (() => {
       xs.forEach(x => { const y = g.R * Math.asin(Math.min(1, Math.sqrt(Math.max(0, g.r * g.r - x * x)) / g.R));
         [1, -1].forEach(sn => { if (sn === -1 && x === 0) return; out.push({x: sn * x, y, ys: y ? [y, -y] : [0]}); }); });
       return out.sort((a, b) => a.x - b.x); }
-    return Array.from({length: g.n}, (_, k) => { const p = g.hole[k * (N / g.n)], y = p[1] - g.holeH / 2;
+    return Array.from({length: g.n}, (_, k) => { const p = g.hole[Math.round(k * N / g.n)], y = p[1] - g.holeH / 2;
       return {x: p[0] - g.holeW / 2, y, ys: [y]}; }).sort((a, b) => a.x - b.x);
   };
   const S = () => 360 / g.holeH, mx = x => 400 + x * S(), my = y => 215 + y * S();
   const surface = () => `<rect x="60" y="20" width="680" height="390" rx="8" fill="#e9eef2" stroke="${INK}" stroke-width="2"/>`
-    + txt(400, 404, '← محور الهيدر →', {size: 12, fill: '#5b6773'}) + `<text transform="rotate(-90 80 215)" x="80" y="215" font-size="12" fill="#5b6773" text-anchor="middle">حوالين المحيط ↕</text>`;
+    + txt(400, 404, T('← محور الهيدر →'), {size: 12, fill: '#5b6773'}) + `<text transform="rotate(-90 80 215)" x="80" y="215" font-size="12" fill="#5b6773" text-anchor="middle">${T('حوالين المحيط ↕')}</text>`;
   const topLine = () => ln(60, my(0), 740, my(0), BLU, 2.5);
+
+  /* ===== مجسّم ثلاثي الأبعاد بسيط (إسقاط متعامد + ترتيب الأوجه بالعمق) ===== */
+  const cam = {yaw: -.6, pitch: .5, sway: 0}; let S3 = 1;
+  const rot = q => { const w = cam.yaw + cam.sway, c = Math.cos(w), s = Math.sin(w), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), Z0 = -q[0] * s + q[2] * c;
+    return [q[0] * c + q[2] * s, q[1] * cp - Z0 * sp, q[1] * sp + Z0 * cp]; };
+  const scr = q => { const r = rot(q); return [(400 + r[0] * S3).toFixed(1), (215 - r[1] * S3).toFixed(1)]; };
+  const shade = (hx, l) => 'rgb(' + [1, 3, 5].map(i => Math.round(parseInt(hx.slice(i, i + 2), 16) * Math.min(1, l))) + ')';
+  const face = (pts, nrm, base, op = 1) => { const r = rot(nrm), d = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1, l = .5 + .5 * Math.max(0, (r[0] * .35 + r[1] * .8 + r[2] * .5) / d) * 1.1, col = base[0] === '#' ? shade(base, r[2] > 0 ? l : l * .55) : base;
+    const c = pts.map(rot); return {d: c.reduce((a, q) => a + q[2], 0) / c.length, s: `<polygon points="${c.map(q => (400 + q[0] * S3).toFixed(1) + ',' + (215 - q[1] * S3).toFixed(1)).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-opacity="${op}" stroke-width=".5" stroke-linejoin="round"/>`}; };
+  const paint = fs => fs.sort((a, b) => a.d - b.d).map(o => o.s).join('');
+  const surfLine = (arr, col, w) => { let out = '', run = []; const flush = () => { if (run.length > 1) out += `<polyline points="${run.join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; run = []; };
+    arr.forEach(o => { if (rot(o.n)[2] > .02) run.push(scr(o.p).join(',')); else flush(); }); flush(); return out; };
+  const dot3 = (pt, col, r = 4.5) => { const s2 = scr(pt); return `<circle cx="${s2[0]}" cy="${s2[1]}" r="${r}" fill="${col}"/>`; };
+
+  /* الماسورة الفرعية (المحور أفقي، الطرف المربع على اليسار) */
+  const br3 = (p, lv) => {
+    const rho = g.r, h = (g.sadH + g.d) / 2, n = g.n, nA = 48, fs = [], cut = lv >= 6 ? sg(p, .7, 1) : 0; S3 = 300 / Math.hypot(2 * h, 2 * rho);
+    const bp = (x, th, r2 = rho) => [x, r2 * Math.sin(th), r2 * Math.cos(th)], bn = th => [0, Math.sin(th), Math.cos(th)];
+    for (let i = 0; i < nA; i++) { const a0 = TAU * i / nA, a1 = TAU * (i + 1) / nA, nr = bn((a0 + a1) / 2), c = lv >= 6;
+      fs.push(face([bp(c ? -h + g.w(a0) : -h, a0), bp(h, a0), bp(h, a1), bp(c ? -h + g.w(a1) : -h, a1)], nr, '#9fb4bf'));
+      if (c) { const d = cut * 80; fs.push(face([bp(-h - d, a0), bp(-h + g.w(a0) - d, a0), bp(-h + g.w(a1) - d, a1), bp(-h - d, a1)], nr, '#c8102e', .5 * (1 - cut * .7))); }
+      if (lv === 2 && i < nA * sg(p, 0, .7)) { const bx = -h + h * .5, bw = h * .45, rb = rho + .8; fs.push(face([bp(bx, a0, rb), bp(bx + bw, a0, rb), bp(bx + bw, a1, rb), bp(bx, a1, rb)], nr, '#ffffff', .95)); } }
+    let o = paint(fs);
+    if (lv <= 5) { const ring = Array.from({length: nA + 1}, (_, i) => ({p: bp(-h, TAU * i / nA), n: bn(TAU * i / nA)}));
+      o += surfLine(lv === 1 ? ring.slice(0, Math.max(2, Math.round(ring.length * sg(p, 0, .6)))) : ring, lv === 1 ? RED : '#667', lv === 1 ? 3 : 1.2); }
+    const ths = Array.from({length: n}, (_, k) => TAU * k / n);
+    if (lv >= 4) ths.forEach((th, k) => { const q = lv === 4 ? sg(p, k / n * .7, k / n * .7 + .3) : 1;
+      o += surfLine(Array.from({length: 9}, (_, j) => ({p: bp(-h + 2 * h * q * j / 8, th), n: bn(th)})), k === 0 ? RED : BLU, k === 0 ? 2.4 : 1.2);
+      if (lv === 4 && q > .9 && rot(bn(th))[2] > .05) { const s2 = scr(bp(h + 10, th)); o += txt(s2[0], +s2[1] + 4, k, {size: 11, fill: k === 0 ? RED : INK}); } });
+    if (lv >= 5) { const ord = ths.map((th, k) => ({th, k})).sort((a, b) => Math.min(a.th, TAU - a.th) - Math.min(b.th, TAU - b.th)), cur = lv === 5 ? Math.min(n - 1, Math.floor(p * n * .999)) : n - 1;
+      ord.forEach((e, i) => { if (i <= cur && rot(bn(e.th))[2] > .05) o += dot3(bp(-h + g.w(e.th), e.th), RED); });
+      if (lv === 5) { const e = ord[cur]; o += tag(400, 36, tx(`خط ${e.k}: عمق ${f(g.w(e.th))} مم`, `Line ${e.k}: depth ${f(g.w(e.th))} mm`)); } }
+    if (lv >= 6) { const pts = Array.from({length: 121}, (_, i) => { const th = TAU * i / 120; return {p: bp(-h + g.w(th), th), n: bn(th)}; });
+      o += surfLine(pts.slice(0, Math.max(2, Math.round(121 * sg(p, 0, .6)))), RED, 3.5);
+      o += tag(400, 36, p > .7 ? tx('✂ قص على الخط الأحمر', '✂ Cut on the red line') : tx('وصّل النقاط بخط ناعم', 'Join the dots smoothly')); }
+    if (lv === 2 && p > .6) o += tag(400, 36, tx(`طول الشريط = ${f(TAU * g.r)} مم`, `Strip length = ${f(TAU * g.r)} mm`));
+    return o; };
+
+  /* الماسورة الرئيسية (المحور أفقي، القمة لفوق) */
+  const hd3 = (p, lv) => {
+    const R = g.R, LH = g.holeW * 2.4, h = LH / 2, nA = 72, fs = []; S3 = 300 / Math.hypot(LH, 2 * R);
+    const hp = (x, a) => [x, R * Math.cos(a), R * Math.sin(a)], hn = a => [0, Math.cos(a), Math.sin(a)];
+    for (let i = 0; i < nA; i++) { const a0 = TAU * i / nA, a1 = TAU * (i + 1) / nA; fs.push(face([hp(-h, a0), hp(h, a0), hp(h, a1), hp(-h, a1)], hn((a0 + a1) / 2), '#9fb4bf')); }
+    const st = stations(), m = st.length; let o = paint(fs);
+    o += surfLine(Array.from({length: 25}, (_, j) => ({p: hp(-h + LH * sg(p, 0, .6) * j / 24 * (lv === 1 ? 1 : 1) , 0), n: hn(0)})).map((e, j) => lv === 1 ? e : {p: hp(-h + LH * j / 24, 0), n: hn(0)}), BLU, 3);
+    o += dot3(hp(0, 0), RED, 6);
+    const ring = x => Array.from({length: 73}, (_, i) => { const a = -Math.PI + TAU * i / 72; return {p: hp(x, a), n: hn(a)}; });
+    if (lv === 1 && p > .6) o += tag(400, 36, tx('خط القمة + مركز الفرعية', 'Top line + branch centre'));
+    if (lv >= 2) { const k = lv <= 3 ? p * m * .999 : m, cur = Math.min(m - 1, Math.floor(k));
+      st.forEach((e, i) => { if (lv >= 3 || i <= cur) o += surfLine(ring(e.x), '#5f86bf', 1.2); });
+      if (lv === 2) o += tag(400, 36, `X = ${f(st[cur].x)}`);
+      if (lv >= 3) { const loc = k - cur;
+        st.forEach((e, i) => { if (lv === 4 || i < cur) e.ys.forEach(y => { o += dot3(hp(e.x, y / R), RED, 3.5); }); });
+        if (lv === 3) { const e = st[cur]; e.ys.forEach(y => { const a = y / R * ease(loc); o += surfLine(Array.from({length: 13}, (_, j) => ({p: hp(e.x, a * j / 12), n: hn(a * j / 12)})), BLU, 4); o += dot3(hp(e.x, a), RED, 4.5); });
+          o += tag(400, 36, g.bd === 90 ? `X = ${f(e.x)}  →  Y = ±${f(e.y)}` : `X = ${f(e.x)}  Y = ${f(e.y)}`); } } }
+    if (lv === 4) { const pts = g.hole.map(q => { const a = (q[1] - g.holeH / 2) / R; return {p: hp(q[0] - g.holeW / 2, a), n: hn(a)}; }), k = Math.max(2, Math.round(pts.length * sg(p, 0, .65)));
+      o += surfLine(pts.slice(0, k), RED, 3.5);
+      if (p > .7) { o += `<polygon points="${pts.map(e => scr(e.p).join(',')).join(' ')}" fill="${RED}" fill-opacity="${.3 * sg(p, .7, .95)}"/>`; o += tag(400, 36, tx('✂ قص على الخط الأحمر', '✂ Cut on the red line')); } }
+    return o; };
+
+  /* التجميع: الرئيسية + الفرعية فوق الفتحة (weld=true لما نوصل للحام) */
+  const asm3 = (p, weld) => {
+    const R = g.R, r = g.r, LH = Math.max(g.d * 2.6, R * 2.4), h = LH / 2, Hb = R * 1.3, lift = weld ? 0 : 110 * (1 - sg(p, .35, .85)), oy = -Hb / 2, nA = 60, fs = []; S3 = 300 / Math.hypot(LH, 2 * R + Hb);
+    const H3 = (x, a) => [x, R * Math.cos(a) + oy, R * Math.sin(a)], hn = a => [0, Math.cos(a), Math.sin(a)];
+    for (let i = 0; i < nA; i++) { const a0 = TAU * i / nA, a1 = TAU * (i + 1) / nA; fs.push(face([H3(-h, a0), H3(h, a0), H3(h, a1), H3(-h, a1)], hn((a0 + a1) / 2), '#9fb4bf')); }
+    const yb = th => Math.sqrt(Math.max(0, R * R - (r * Math.sin(th)) ** 2)), B = (th, y) => [r * Math.cos(th), y + oy + lift, r * Math.sin(th)], bn = th => [Math.cos(th), 0, Math.sin(th)];
+    for (let i = 0; i < nA; i++) { const a0 = TAU * i / nA, a1 = TAU * (i + 1) / nA; fs.push(face([B(a0, yb(a0)), B(a0, R + Hb), B(a1, R + Hb), B(a1, yb(a1))], bn((a0 + a1) / 2), '#b8c7cf')); }
+    let o = paint(fs);
+    if (!weld) { const pts = g.hole.map(q => { const a = (q[1] - g.holeH / 2) / R; return {p: H3(q[0] - g.holeW / 2, a), n: hn(a)}; }); o += surfLine(pts, RED, 3);
+      o += tag(400, 36, p > .6 ? tx('الفرعية متقصّة زي فم السمكة وهتتركب على الفتحة', 'The branch is cut fish-mouth shaped to sit on the opening') : tx('الفتحة البيضاوي على الماسورة الرئيسية', 'The oval opening on the main pipe')); }
+    else { const pts = Array.from({length: 61}, (_, i) => { const th = TAU * i / 60; return {p: B(th, yb(th)), n: bn(th)}; });
+      o += surfLine(pts.slice(0, Math.max(2, Math.round(61 * sg(p, .4, 1)))), '#d98b00', 5); o += tag(400, 36, p > .5 ? tx('لحام', 'Weld') : tx('ركّب الفرعية على الفتحة', 'Fit the branch on the opening')); }
+    return o; };
+  const D3 = {0: p => asm3(p, false), 2: p => br3(p, 1), 3: p => br3(p, 2), 5: p => br3(p, 4), 6: p => br3(p, 5), 7: p => br3(p, 6), 8: p => hd3(p, 1), 9: p => hd3(p, 2), 10: p => hd3(p, 3), 11: p => hd3(p, 4), 12: p => asm3(p, true)};
 
   function build() {
     const n = g.n, F = front(), ord = [...F].sort((a, b) => Math.abs(a.th) - Math.abs(b.th)), st = stations(), m = st.length;
     const L = Math.round(Math.log2(n)), circ = f(TAU * g.r);
     scenes = [
-    {t: 'الفكرة باختصار', c: 'هنجهز حاجتين: (1) خط قص على الماسورة الفرعية بيخليها تحضن الماسورة الرئيسية (شكل فم السمكة)، و(2) فتحة بيضاوي على الماسورة الرئيسية. بعد القص الاتنين بيتطابقوا بالظبط.', tip: 'كل الأرقام اللي هتشوفها اتحسبت من القطرين اللي دخلتهم فوق.', d: 7,
+    {t: 'الفكرة باختصار', c: T('هنجهز حاجتين: (1) خط قص على الماسورة الفرعية بيخليها تحضن الماسورة الرئيسية (شكل فم السمكة)، و(2) فتحة بيضاوي على الماسورة الرئيسية. بعد القص الاتنين بيتطابقوا بالظبط.'), tip: 'كل الأرقام اللي هتشوفها اتحسبت من القطرين اللي دخلتهم فوق.', te: 'The big picture', ce: `We prepare two things: (1) a cut line on the branch pipe so it hugs the main pipe (a "fish-mouth" shape), and (2) an oval opening on the main pipe. After cutting, the two match exactly.`, tipe: 'Every number you will see is calculated from the two diameters you entered.', d: 7,
      draw: p => { const dy = -80 * (1 - sg(p, .35, .85));
        return `<g transform="translate(0 ${dy})"><rect x="330" y="40" width="140" height="250" fill="#dfe5ea" stroke="${INK}" stroke-width="2"/><path d="M330 290 Q400 330 470 290" fill="#dfe5ea" stroke="${INK}" stroke-width="2"/><ellipse cx="400" cy="40" rx="70" ry="14" fill="#eef1f4" stroke="${INK}" stroke-width="2"/></g>`
        + `<rect x="100" y="290" width="600" height="110" rx="14" fill="#dfe5ea" stroke="${INK}" stroke-width="2"/><ellipse cx="400" cy="294" rx="62" ry="10" fill="#fff" stroke="${RED}" stroke-width="2.5" opacity="${sg(p, 0, .3)}"/>`
-       + txt(580, 110, 'الماسورة الفرعية', {w: 700}) + ln(520, 120, 472, 160, INK, 1.5) + txt(160, 345, 'الماسورة الرئيسية', {w: 700, fill: '#10282f'})
-       + (p > .3 ? txt(230, 270, 'الفتحة البيضاوي', {fill: RED, w: 700}) + ln(290, 275, 342, 291, RED, 1.5) : '')
-       + (p > .6 ? txt(600, 255, 'طرف الفرعية متقص زي فم السمكة', {fill: RED, w: 700, size: 13}) : ''); }},
-    {t: 'العدة المطلوبة', c: 'قبل ما تبدأ، جهّز العدة دي. كلها بسيطة وموجودة في أي ورشة.', tip: 'مفيش حاجة غالية: الورق والمتر المرن هما أهم حاجتين.', d: 6,
-     draw: p => [['📄', 'شريط ورق'], ['📏', 'مسطرة معدن'], ['🧵', 'متر مرن أو خيط'], ['✏️', 'ماركر / طباشير'], ['🔥', 'أداة قطع']]
+       + txt(580, 110, T('الماسورة الفرعية'), {w: 700}) + ln(520, 120, 472, 160, INK, 1.5) + txt(160, 345, T('الماسورة الرئيسية'), {w: 700, fill: '#10282f'})
+       + (p > .3 ? txt(230, 270, T('الفتحة البيضاوي'), {fill: RED, w: 700}) + ln(290, 275, 342, 291, RED, 1.5) : '')
+       + (p > .6 ? txt(600, 255, T('طرف الفرعية متقص زي فم السمكة'), {fill: RED, w: 700, size: 13}) : ''); }},
+    {t: 'العدة المطلوبة', c: T('قبل ما تبدأ، جهّز العدة دي. كلها بسيطة وموجودة في أي ورشة.'), tip: 'مفيش حاجة غالية: الورق والمتر المرن هما أهم حاجتين.', te: 'Tools you need', ce: `Get these ready before you start. All simple and available in any workshop.`, tipe: 'Nothing expensive: paper and a flexible tape are the two key items.', d: 6,
+     draw: p => [['📄', T('شريط ورق')], ['📏', T('مسطرة معدن')], ['🧵', T('متر مرن أو خيط')], ['✏️', T('ماركر / طباشير')], ['🔥', T('أداة قطع')]]
        .map((o, i) => { const q = sg(p, i * .14, i * .14 + .3), x = 20 + i * 154;
          return `<g opacity="${q}" transform="translate(0 ${20 * (1 - q)})"><rect x="${x}" y="120" width="140" height="170" rx="14" fill="#e9eef2" stroke="${INK}" stroke-width="2"/><text x="${x + 70}" y="200" font-size="${54}" text-anchor="middle">${o[0]}</text>${txt(x + 70, 255, o[1], {w: 700, size: 15})}</g>`; }).join('')},
-    {t: 'قصّ طرف الفرعية بزاوية قائمة', c: `اقطع طرف الماسورة الفرعية قطع مستقيم تماماً (زاوية 90°)، وسيب الماسورة أطول من اللازم بحوالي ${g.m} مم على الأقل. الطرف المستقيم ده هو نقطة البداية اللي هنقيس منها كل حاجة.`, tip: 'استخدم زاوية حديد أو ورقة ملفوفة للتأكد إن القطع مستقيم.', d: 6,
+    {t: 'قصّ طرف الفرعية بزاوية قائمةT(', c: `اقطع طرف الماسورة الفرعية قطع مستقيم تماماً (زاوية 90°)، وسيب الماسورة أطول من اللازم بحوالي ${g.m} مم على الأقل. الطرف المستقيم ده هو نقطة البداية اللي هنقيس منها كل حاجة.`, tip: ')استخدم زاوية حديد أو ورقة ملفوفة للتأكد إن القطع مستقيم.', te: 'Cut the branch pipe end square', ce: `Cut the end of the branch pipe perfectly square (90°) and leave the pipe at least ${g.m} mm longer than needed. This square end is the starting point we measure everything from.`, tipe: 'Use an angle iron or a wrapped sheet of paper to check the cut is square.', d: 6,
      draw: p => `${ln(X0 - 60, PC - PR, X0, PC - PR, '#bbb', 2, 'stroke-dasharray="4 4"')}<rect x="${X0 - 60}" y="${PC - PR}" width="60" height="${2 * PR}" fill="#dfe5ea" opacity="${0.5 * (1 - sg(p, .6, 1))}" stroke="${INK}" stroke-dasharray="5 4"/>${pipe()}`
-       + ln(X0, PC - PR - 25, X0, PC - PR - 25 + (2 * PR + 50) * sg(p, 0, .6), RED, 3, 'stroke-dasharray="8 5"') + txt(X0, PC - PR - 34, '90° قطع مربع', {fill: RED, w: 700}) + txt(X0 - 30, PC + PR + 50, 'زيادة', {fill: '#888', size: 12})},
-    {t: 'لفّ شريط ورق حوالين الماسورة', c: `لف شريط ورق (ممكن جرنال) حوالين الماسورة لفة واحدة بالظبط، وعلّم مكان ما الطرفين يتقابلوا واقطعه. طول الشريط = محيط الماسورة = ${circ} مم.`, tip: 'شدّ الشريط وخليه مستقيم من غير ما يطلع مائل.', d: 6,
+       + ln(X0, PC - PR - 25, X0, PC - PR - 25 + (2 * PR + 50) * sg(p, 0, .6), RED, 3, 'stroke-dasharray="8 5"') + txt(X0, PC - PR - 34, T('90° قطع مربع'), {fill: RED, w: 700}) + txt(X0 - 30, PC + PR + 50, T('زيادة'), {fill: '#888', size: 12})},
+    {t: 'لفّ شريط ورق حوالين الماسورةT(', c: `لف شريط ورق (ممكن جرنال) حوالين الماسورة لفة واحدة بالظبط، وعلّم مكان ما الطرفين يتقابلوا واقطعه. طول الشريط = محيط الماسورة = ${circ} مم.`, tip: ')شدّ الشريط وخليه مستقيم من غير ما يطلع مائل.', te: 'Wrap a paper strip around the pipe', ce: `Wrap a paper strip (newspaper works) exactly once around the pipe, mark where the ends meet and cut it there. Strip length = pipe circumference = ${circ} mm.`, tipe: 'Keep the strip tight and straight, not slanted.', d: 6,
      draw: p => pipe() + `<rect x="330" y="${PC - PR - 6}" width="46" height="${(2 * PR + 12) * sg(p, 0, .6)}" fill="#fff" stroke="${BLU}" stroke-width="2" opacity=".9"/>`
-       + (p > .6 ? tag(353, PC - PR - 28, `طول الشريط = ${circ} مم`) : '')},
-    {t: 'قسّم الشريط أجزاء متساوية بالطي', c: `اطوي الشريط نصين، وبعدين اطوي النصين نصين، وكرر لحد ما يبقى ${n} جزء متساوي (كل جزء ${f(TAU * g.r / n)} مم). الطي بيقسم بدقة من غير حسابات.`, tip: 'اضغط الطيات كويس عشان العلامات تبان.', d: 7,
-     draw: p => { const cur = Math.min(L, 1 + Math.floor(p * 0.999 * L)), dv = 2 ** cur; let o = `<rect x="100" y="170" width="600" height="80" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
-       for (let j = 1; j < dv; j++) o += ln(100 + 600 * j / dv, 170, 100 + 600 * j / dv, 250, j % (dv / 2) === 0 ? RED : BLU, j % (dv / 2) === 0 ? 3 : 1.5);
-       return o + tag(400, 140, `÷ ${dv}`) + txt(400, 290, p > .85 ? `${n} جزء متساوي` : 'اطوي للنص', {size: 15}) + txt(100, 162, '0', {size: 12}) + txt(700, 162, 'المحيط', {size: 12}); }},
-    {t: 'علّم الخطوط على الماسورة', c: `رجّع الشريط حوالين الماسورة وحافته عند الطرف المقطوع، وعلّم أماكن الطيات، وارسم من كل علامة خط طولي موازي للماسورة. رقّم الخطوط من 0، والخط رقم 0 هو أعمق نقطة في القص.`, tip: 'اختار الخط 0 في مكان واضح عشان تلاقيه بسهولة.', d: 7,
+       + (p > .6 ? tag(353, PC - PR - 28, tx(`طول الشريط = ${circ} مم`, `Strip length = ${circ} mm`)) : '')},
+    {t: 'قسّم الشريط أجزاء متساوية بالطيT(', c: `اطوي الشريط نصين، وبعدين اطوي النصين نصين، وكرر لحد ما يبقى ${n} جزء متساوي (كل جزء ${f(TAU * g.r / n)} مم). الطي بيقسم بدقة من غير حسابات.${n === 12 ? ') (للـ 12: قسّم الطول على 3 بالمتر الأول، وبعدين اطوي كل جزء نصين مرتين.)' : ''}`, tip: 'اضغط الطيات كويس عشان العلامات تبان.', te: 'Divide the strip into equal parts by folding', ce: `Fold the strip in half, then fold again, and repeat until you have ${n} equal parts (each ${f(TAU * g.r / n)} mm).${n === 12 ? ' (For 12: first divide the length by 3 with a tape, then fold each part in half twice.)' : ''} Folding divides accurately with no calculations.`, tipe: 'Press the folds well so the marks show.', d: 7,
+     draw: p => { const sq = n === 12 ? [3, 6, 12] : Array.from({length: L}, (_, i) => 2 ** (i + 1)), cur = Math.min(sq.length - 1, Math.floor(p * .999 * sq.length)), dv = sq[cur], pv = sq[cur - 1] || 1; let o = `<rect x="100" y="170" width="600" height="80" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+       for (let j = 1; j < dv; j++) o += ln(100 + 600 * j / dv, 170, 100 + 600 * j / dv, 250, (j * pv) % dv ? RED : BLU, (j * pv) % dv ? 3 : 1.5);
+       return o + tag(400, 140, `÷ ${dv}`) + txt(400, 290, p > .85 ? tx(`${n} جزء متساوي`, `${n} equal parts`) : (n === 12 && cur === 0 ? T('قسّم لـ 3 بالمتر') : T('اطوي للنص')), {size: 15}) + txt(100, 162, '0', {size: 12}) + txt(700, 162, T('المحيط'), {size: 12}); }},
+    {t: 'علّم الخطوط على الماسورةT(', c: `رجّع الشريط حوالين الماسورة وحافته عند الطرف المقطوع، وعلّم أماكن الطيات، وارسم من كل علامة خط طولي موازي للماسورة. رقّم الخطوط من 0، والخط رقم 0 هو أعمق نقطة في القص.`, tip: ')اختار الخط 0 في مكان واضح عشان تلاقيه بسهولة.', te: 'Mark the lines on the pipe', ce: `Wrap the strip back with its edge at the cut end, mark the fold positions, and draw a straight line along the pipe from each mark. Number the lines from 0; line 0 is the deepest point of the cut.`, tipe: 'Pick line 0 in a clear place so you can find it easily.', d: 7,
      draw: p => pipe() + F.map((o, i) => { const q = sg(p, i / F.length * .7, i / F.length * .7 + .3);
        return ln(X0, o.y, X0 + (X1 - X0) * q, o.y, o.k === 0 ? RED : BLU, o.k === 0 ? 2.5 : 1.5) + (q > .9 ? txt(X1 + 24, o.y + 4, o.k, {size: 11, fill: o.k === 0 ? RED : INK}) : ''); }).join('')},
-    {t: 'قِس العمق على كل خط', c: `على كل خط، قِس من الطرف المقطوع مسافة العمق المكتوبة في الجدول وحط نقطة. أعمق نقطة ${f(g.sadH)} مم، وأقل عمق ${g.m} مم.`, tip: 'قِس بمسطرة معدن موازية للماسورة مش بشريط مائل.', d: 8,
+    {t: 'قِس العمق على كل خطT(', c: `على كل خط، قِس من الطرف المقطوع مسافة العمق المكتوبة في الجدول وحط نقطة. أعمق نقطة ${f(g.sadH)} مم، وأقل عمق ${g.m} مم.`, tip: ')قِس بمسطرة معدن موازية للماسورة مش بشريط مائل.', te: 'Measure the depth on each line', ce: `On each line measure from the square end the depth given in the table and make a dot. Deepest point ${f(g.sadH)} mm, shallowest ${g.m} mm.`, tipe: 'Measure with a metal rule parallel to the pipe, not a slanted tape.', d: 8,
      draw: p => { const cur = Math.min(ord.length - 1, Math.floor(p * ord.length * .999)); let o = pipe() + faint(F);
        ord.forEach((q, i) => { if (i <= cur) o += `<circle cx="${X0 + q.w * sc()}" cy="${q.y}" r="4.5" fill="${RED}"/>`; });
        const c = ord[cur], x = X0 + c.w * sc();
-       return o + ln(X0, c.y, x, c.y, BLU, 2.5, 'marker-end="none"') + tag(Math.min(x + 90, 720), c.y - 22, `خط ${c.k}: عمق ${f(c.w)} مم`); }},
-    {t: 'وصّل النقاط واقطع', c: `وصّل النقاط بخط ناعم (شريط مرن أو مسطرة بلاستيك تنحني). الجزء المظلل بين الخط والطرف هو الهالك اللي هتشيله. اقطع على الخط الأحمر.`, tip: 'اقطع بره الخط بنص مم وبعدين سنفر للخط بالظبط.', d: 7,
+       return o + ln(X0, c.y, x, c.y, BLU, 2.5, 'marker-end="none"') + tag(Math.min(x + 90, 720), c.y - 22, tx(`خط ${c.k}: عمق ${f(c.w)} مم`, `Line ${c.k}: depth ${f(c.w)} mm`)); }},
+    {t: 'وصّل النقاط واقطعT(', c: `وصّل النقاط بخط ناعم (شريط مرن أو مسطرة بلاستيك تنحني). الجزء المظلل بين الخط والطرف هو الهالك اللي هتشيله. اقطع على الخط الأحمر.`, tip: ')اقطع بره الخط بنص مم وبعدين سنفر للخط بالظبط.', te: 'Join the dots and cut', ce: `Join the dots with a smooth line (a flexible strip or bendable plastic ruler). The shaded part between the line and the end is the scrap you remove. Cut on the red line.`, tipe: 'Cut half a mm outside the line, then grind to the exact line.', d: 7,
      draw: p => { const d = curveD(); let o = pipe() + faint(F) + ord.map(q => `<circle cx="${X0 + q.w * sc()}" cy="${q.y}" r="3.5" fill="${RED}"/>`).join('');
        o += `<path d="${d} L${X0} ${PC + PR} L${X0} ${PC - PR} Z" fill="${RED}" opacity="${.22 * sg(p, .55, .8)}"/>`;
        o += `<path d="${d}" pathLength="1" fill="none" stroke="${RED}" stroke-width="3.5" stroke-dasharray="1" stroke-dashoffset="${1 - sg(p, 0, .55)}"/>`;
-       return o + (p > .7 ? txt(X0 + 50, PC + 5, 'هالك', {fill: RED, w: 700}) + tag(520, PC - PR - 30, '✂ قص على الخط الأحمر') : ''); }},
-    {t: 'ارسم خط القمة على الماسورة الرئيسية', c: `على الماسورة الرئيسية (الكبيرة)، ارسم خط مستقيم على أعلى نقطة بطول الماسورة، وعلّم عليه المكان اللي هتتركب فيه الفرعية.`, tip: 'خيط مشدود مع ميزان أو زاوية حديد بيخلّوا الخط مستقيم.', d: 6,
-     draw: p => surface() + ln(60, my(0), 60 + 680 * sg(p, 0, .6), my(0), BLU, 2.5) + (p > .3 ? txt(130, my(0) - 10, 'خط القمة', {fill: BLU, w: 700}) : '')
-       + (p > .6 ? `<circle cx="400" cy="${my(0)}" r="7" fill="${RED}" opacity="${sg(p, .6, .8)}"/>` + txt(400, my(0) + 28, 'مركز الفرعية', {fill: RED, w: 700}) : '')},
-    {t: 'علّم مسافات على الخط', c: `من نقطة المركز، علّم على الخط مسافات (X) على الناحيتين زي الجدول (${m} علامة)، وارسم من كل علامة خط حوالين الماسورة.`, tip: 'ابدأ من المركز وروح يمين وشمال بنفس الأرقام.', d: 7,
+       return o + (p > .7 ? txt(X0 + 50, PC + 5, T('هالك'), {fill: RED, w: 700}) + tag(520, PC - PR - 30, T('✂ قص على الخط الأحمر')) : ''); }},
+    {t: 'ارسم خط القمة على الماسورة الرئيسيةT(', c: `على الماسورة الرئيسية (الكبيرة)، ارسم خط مستقيم على أعلى نقطة بطول الماسورة، وعلّم عليه المكان اللي هتتركب فيه الفرعية.`, tip: ')خيط مشدود مع ميزان أو زاوية حديد بيخلّوا الخط مستقيم.', te: 'Draw the top line on the main pipe', ce: `On the main (large) pipe, draw a straight line along its highest point, and mark on it where the branch will sit.`, tipe: 'A taut string with a level, or an angle iron, keeps the line straight.', d: 6,
+     draw: p => surface() + ln(60, my(0), 60 + 680 * sg(p, 0, .6), my(0), BLU, 2.5) + (p > .3 ? txt(130, my(0) - 10, T('خط القمة'), {fill: BLU, w: 700}) : '')
+       + (p > .6 ? `<circle cx="400" cy="${my(0)}" r="7" fill="${RED}" opacity="${sg(p, .6, .8)}"/>` + txt(400, my(0) + 28, T('مركز الفرعية'), {fill: RED, w: 700}) : '')},
+    {t: 'علّم مسافات على الخطT(', c: `من نقطة المركز، علّم على الخط مسافات (X) على الناحيتين زي الجدول (${m} علامة)، وارسم من كل علامة خط حوالين الماسورة.`, tip: ')ابدأ من المركز وروح يمين وشمال بنفس الأرقام.', te: 'Mark distances along the line', ce: `From the centre point mark distances (X) on both sides as in the table (${m} marks), and draw a line around the pipe from each mark.`, tipe: 'Start at the centre and go left and right with the same numbers.', d: 7,
      draw: p => { const cur = Math.min(m - 1, Math.floor(p * m * .999)); let o = surface() + topLine() + `<circle cx="400" cy="${my(0)}" r="6" fill="${RED}"/>`;
        st.forEach((q, i) => { if (i <= cur) o += ln(mx(q.x), 30, mx(q.x), 400, '#7a9cc9', 1.2); });
        return o + tag(mx(st[cur].x), 44, `X = ${f(st[cur].x)}`); }},
-    {t: 'قِس الأقواس فوق وتحت', c: `عند كل خط، لف متر مرن على سطح الماسورة وقِس مسافة القوس (Y) لفوق ولتحت من الخط الرئيسي زي الجدول وحط نقطة. أكبر قوس = ${f(g.holeH / 2)} مم.`, tip: 'المتر المرن لازم يلزق في سطح الماسورة من غير ما يتشد.', d: 8,
+    {t: 'قِس الأقواس فوق وتحتT(', c: `عند كل خط، لف متر مرن على سطح الماسورة وقِس مسافة القوس (Y) لفوق ولتحت من الخط الرئيسي زي الجدول وحط نقطة. أكبر قوس = ${f(g.holeH / 2)} مم.`, tip: ')المتر المرن لازم يلزق في سطح الماسورة من غير ما يتشد.', te: 'Measure the arcs up and down', ce: `At each line, wrap a flexible tape on the pipe surface and measure the arc distance (Y) up and down from the main line as in the table, and make a dot. Largest arc = ${f(g.holeH / 2)} mm.`, tipe: 'The flexible tape must lie flat on the pipe surface without being stretched.', d: 8,
      draw: p => { const k = p * m * .999, cur = Math.min(m - 1, Math.floor(k)), loc = k - cur; let o = surface() + topLine();
        st.forEach((q, i) => { o += ln(mx(q.x), 30, mx(q.x), 400, '#c3d1e4', 1);
          if (i < cur) q.ys.forEach(y => o += `<circle cx="${mx(q.x)}" cy="${my(y)}" r="3.5" fill="${RED}"/>`); });
        const c = st[cur]; c.ys.forEach(y => o += ln(mx(c.x), my(0), mx(c.x), my(y * ease(loc)), BLU, 3) + `<circle cx="${mx(c.x)}" cy="${my(y * ease(loc))}" r="4.5" fill="${RED}"/>`);
        return o + tag(620, 56, g.bd === 90 ? `X = ${f(c.x)}  →  Y = ±${f(c.y)}` : `X = ${f(c.x)}  Y = ${f(c.y)}`); }},
-    {t: 'وصّل النقاط واقطع الفتحة', c: `وصّل النقاط بخط ناعم هيطلع شكل بيضاوي طوله ${f(g.holeW)} مم على طول الماسورة وعرضه ${f(g.holeH)} مم حوالين المحيط، واقطع الفتحة.`, tip: 'اقطع جوه الخط شوية وبعدين نضّف الحافة بالصاروخ.', d: 7,
+    {t: 'وصّل النقاط واقطع الفتحةT(', c: `وصّل النقاط بخط ناعم هيطلع شكل بيضاوي طوله ${f(g.holeW)} مم على طول الماسورة وعرضه ${f(g.holeH)} مم حوالين المحيط، واقطع الفتحة.`, tip: ')اقطع جوه الخط شوية وبعدين نضّف الحافة بالصاروخ.', te: 'Join the dots and cut the opening', ce: `Join the dots with a smooth line: you get an oval ${f(g.holeW)} mm along the pipe and ${f(g.holeH)} mm around it. Cut the opening.`, tipe: 'Cut slightly inside the line, then clean the edge with a grinder.', d: 7,
      draw: p => { const d = g.hole.map((q, i) => (i ? 'L' : 'M') + mx(q[0] - g.holeW / 2).toFixed(1) + ' ' + my(q[1] - g.holeH / 2).toFixed(1)).join('') + 'Z';
        let o = surface() + topLine() + st.map(q => q.ys.map(y => `<circle cx="${mx(q.x)}" cy="${my(y)}" r="3" fill="${RED}"/>`).join('')).join('');
        o += `<path d="${d}" fill="${RED}" opacity="${.2 * sg(p, .65, .9)}"/><path d="${d}" pathLength="1" fill="none" stroke="${RED}" stroke-width="3.5" stroke-dasharray="1" stroke-dashoffset="${1 - sg(p, 0, .65)}"/>`;
-       return o + (p > .8 ? txt(400, my(0) + 5, 'فتحة الفرعية', {fill: RED, w: 700, size: 16}) + tag(600, 50, '✂ قص على الخط الأحمر') : ''); }},
-    {t: 'ركّب الفرعية والحم', c: `ركّب الفرعية على الفتحة وراجع إن مفيش فرجة كبيرة، وبعدين ابدأ اللحام. لو دي أول مرة جرّب الأول على كرتون أو ماسورة خردة.`, tip: 'ثبّت بنقط لحام صغيرة وراجع التعامد قبل اللحام الكامل.', d: 6,
+       return o + (p > .8 ? txt(400, my(0) + 5, T('فتحة الفرعية'), {fill: RED, w: 700, size: 16}) + tag(600, 50, T('✂ قص على الخط الأحمر')) : ''); }},
+    {t: 'ركّب الفرعية والحمT(', c: `ركّب الفرعية على الفتحة وراجع إن مفيش فرجة كبيرة، وبعدين ابدأ اللحام. لو دي أول مرة جرّب الأول على كرتون أو ماسورة خردة.`, tip: ')ثبّت بنقط لحام صغيرة وراجع التعامد قبل اللحام الكامل.', te: 'Fit and weld', ce: `Fit the branch on the opening and check there is no big gap, then start welding. If this is your first time, try on cardboard or scrap pipe first.`, tipe: 'Tack with small welds and check squareness before the full weld.', d: 6,
      draw: p => { const dy = -90 * (1 - sg(p, 0, .6));
        return `<g transform="translate(0 ${dy})"><rect x="330" y="40" width="140" height="250" fill="#dfe5ea" stroke="${INK}" stroke-width="2"/><ellipse cx="400" cy="40" rx="70" ry="14" fill="#eef1f4" stroke="${INK}" stroke-width="2"/></g>`
        + `<rect x="100" y="290" width="600" height="110" rx="14" fill="#dfe5ea" stroke="${INK}" stroke-width="2"/><ellipse cx="100" cy="345" rx="22" ry="55" fill="#eef1f4" stroke="${INK}" stroke-width="2"/>`
-       + `<path d="M330 292 Q400 316 470 292" fill="none" stroke="#d98b00" stroke-width="6" stroke-dasharray="1" pathLength="1" stroke-dashoffset="${1 - sg(p, .65, 1)}"/>` + (p > .8 ? txt(400, 262, 'لحام', {fill: '#d98b00', w: 700, size: 16}) : ''); }}
+       + `<path d="M330 292 Q400 316 470 292" fill="none" stroke="#d98b00" stroke-width="6" stroke-dasharray="1" pathLength="1" stroke-dashoffset="${1 - sg(p, .65, 1)}"/>` + (p > .8 ? txt(400, 262, T('لحام'), {fill: '#d98b00', w: 700, size: 16}) : ''); }}
     ];
+    Object.keys(D3).forEach(i => { scenes[i].d3 = D3[i]; });
   }
 
   /* ----- التشغيل والواجهة ----- */
   const stage = () => $('stage');
-  function render() { const sc_ = scenes[idx]; stage().innerHTML = sc_.draw(Math.min(1, t / .85)) + `<circle cx="764" cy="34" r="24" fill="${BLU}"/>` + txt(764, 41, idx + 1, {fill: '#fff', w: 700, size: 20}); $('gBar').style.width = ((idx + Math.min(1, t)) / scenes.length * 100) + '%'; }
-  function labels() { const o = scenes[idx]; $('gTitle').textContent = o.t; $('gCap').textContent = o.c; $('gTip').textContent = '💡 ' + o.tip; $('gNum').textContent = `خطوة ${idx + 1} من ${scenes.length}`;
-    [...$('gDots').children].forEach((b, i) => b.classList.toggle('on', i === idx)); $('gPlay').textContent = playing ? 'إيقاف مؤقت' : 'تشغيل'; }
+  function render() { const sc_ = scenes[idx], pp = Math.min(1, t / .85), use3 = $('g3d').checked && sc_.d3;
+    if (playing && use3) cam.sway = .22 * Math.sin(performance.now() / 1400);
+    stage().innerHTML = (use3 ? sc_.d3(pp) : sc_.draw(pp)) + `<circle cx="764" cy="34" r="24" fill="${BLU}"/>` + txt(764, 41, idx + 1, {fill: '#fff', w: 700, size: 20});
+    $('gBar').style.width = ((idx + Math.min(1, t)) / scenes.length * 100) + '%'; }
+  function labels() { const o = scenes[idx], en = LANG === 'en';
+    $('gTitle').textContent = en ? o.te : o.t; $('gCap').textContent = en ? o.ce : o.c; $('gTip').textContent = '💡 ' + (en ? o.tipe : o.tip);
+    $('gNum').textContent = tx(`خطوة ${idx + 1} من ${scenes.length}`, `Step ${idx + 1} of ${scenes.length}`);
+    [...$('gDots').children].forEach((b, i) => { b.classList.toggle('on', i === idx); b.setAttribute('aria-label', en ? scenes[i].te : scenes[i].t); });
+    $('gPlay').textContent = playing ? tx('إيقاف مؤقت', 'Pause') : tx('تشغيل', 'Play'); }
   function go(i, auto) { idx = Math.max(0, Math.min(scenes.length - 1, i)); t = reduce ? 1 : 0; playing = auto && !reduce; last = performance.now(); labels(); render(); if (playing) requestAnimationFrame(tick); }
   function tick(ts) {
     if (!playing) return;
@@ -575,8 +796,8 @@ const Guide = (() => {
     if (t >= 1) { if (idx < scenes.length - 1) { idx++; t = 0; labels(); } else { t = 1; playing = false; labels(); } }
     render(); if (playing) requestAnimationFrame(tick);
   }
-  function set(G, n) {
-    g = Object.assign({}, G, {n}); build(); idx = 0; t = 1; playing = false;
+  function set(G, n, keep) {
+    g = Object.assign({}, G, {n}); build(); if (!keep) { idx = 0; t = 1; playing = false; }
     $('gDots').innerHTML = scenes.map((o, i) => `<button class="${i > 7 && i < scenes.length - 1 ? 'b' : ''}" aria-label="${o.t}" data-i="${i}">${i + 1}</button>`).join('');
     $('guideSec').hidden = false; labels(); render();
   }
@@ -586,13 +807,21 @@ const Guide = (() => {
   $('gSpeed').onchange = e => speed = +e.target.value;
   $('gPlay').onclick = () => { if (playing) { playing = false; labels(); return; }
     if (t >= 1) { if (idx === scenes.length - 1) idx = 0; t = 0; } playing = !reduce; last = performance.now(); labels(); render(); if (playing) requestAnimationFrame(tick); };
+  $('g3d').onchange = () => render();
+  const stg = $('stage'); let drag = null;
+  stg.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; if (stg.setPointerCapture) stg.setPointerCapture(e.pointerId); });
+  stg.addEventListener('pointermove', e => { if (!drag || !($('g3d').checked && scenes[idx].d3)) return; cam.yaw += (e.clientX - drag[0]) * .01;
+    cam.pitch = Math.max(-.1, Math.min(1.3, cam.pitch + (e.clientY - drag[1]) * .008)); drag = [e.clientX, e.clientY]; render(); });
+  ['pointerup', 'pointercancel'].forEach(ev => stg.addEventListener(ev, () => { drag = null; }));
   window.addEventListener('resize', () => { if (scenes.length) render(); });
-  return {set};
+  return {set, steps: () => scenes.map(o => LANG === 'en' ? {t: o.te, c: o.ce, tip: o.tipe} : {t: o.t, c: o.c, tip: o.tip}), refresh: () => { if (scenes.length) { labels(); render(); } }};
 })();
 
 /* ============ الأحداث ============ */
-function run() { const v = readInputs(); if (!v) { $('out').hidden = true; $('guideSec').hidden = true; G = null; return null; }
-  setPaper(); G = compute(v.D, v.d, v.m, v.b, v.q); saveLast(); show(G); Guide.set(G, +$('div').value); return G; }
+function run0() { const v = readInputs(); if (!v) { $('out').hidden = true; $('guideSec').hidden = true; G = null; return null; }
+  setPaper(); G = compute(v.D, v.d, v.m, v.b, v.q); saveLast(); show(G); Guide.set(G, +$('div').value, KEEP); return G; }
+let KEEP = false;
+function run() { const r = run0(); applyLang(); return r; }
 $('bCalc').onclick = run; $('div').onchange = run;
 $('bPdf').onclick = () => {
   const g = run(); if (!g) return;
@@ -649,6 +878,8 @@ const net = () => { $('net').hidden = navigator.onLine; };
 window.addEventListener('online', net); window.addEventListener('offline', net); net();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+LANG = store.get('sdl_lang', 'ar'); $('lang').value = LANG;
+$('lang').onchange = e => { LANG = e.target.value; store.set('sdl_lang', LANG); KEEP = true; renderJobs(); run(); KEEP = false; Guide.refresh(); };
 apply(store.get('sdl_last', {})); renderJobs();
 run();
 </script>
