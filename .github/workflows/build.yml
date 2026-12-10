@@ -37,10 +37,12 @@ jobs:
       - run: npx cap sync android
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: saddle-build/android
+      - run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/SaddleTemplate.apk
+        working-directory: saddle-build/android
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: saddle-build/android/app/build/outputs/apk/debug/app-debug.apk
+          path: saddle-build/android/app/build/outputs/apk/debug/SaddleTemplate.apk
   release:
     needs: [windows, android]
     runs-on: ubuntu-latest
@@ -54,3 +56,27 @@ jobs:
           tag_name: v1.${{ github.run_number }}
           name: Saddle Template v1.${{ github.run_number }}
           files: 'out/**/*'
+  pages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --omit=dev && npm run vendor
+        working-directory: saddle-build
+      - run: |
+          mkdir -p _site/app
+          cp -r saddle-build/www/. _site/app/
+          cp saddle-build/landing/index.html _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site}
+      - id: deploy
+        uses: actions/deploy-pages@v4
