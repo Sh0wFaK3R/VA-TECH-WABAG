@@ -24,8 +24,24 @@
   "build": {
     "appId": "com.sitetools.saddle",
     "productName": "SaddleTemplate",
-    "files": ["main.js", "www/**/*"],
-    "directories": {"output": "dist"},
-    "win": {"target": ["nsis", "portable"]}
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "SaddleTemplate-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "SaddleTemplate-Portable.${ext}"
+    }
   }
 }

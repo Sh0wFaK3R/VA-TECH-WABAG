@@ -21,3 +21,13 @@
 ملاحظات:
 - الـ APK ده من نوع Debug: مناسب للتثبيت المباشر والمشاركة، مش للنشر على Google Play.
 - في الموبايل زرار التحميل بيفتح قائمة «حفظ / مشاركة» بدل التحميل المباشر.
+
+لتحديث التطبيق بعد أي تعديل:
+- في الـ Repository افتح فولدر saddle-build/www (أو www لو الملفات في الجذر) وارفع index.html الجديد فوق القديم (Add file > Upload files).
+- شغّل Actions > build-apps > Run workflow، وهتلاقي إصدار جديد برقم أكبر في Releases.
+
+صفحة تحميل للناس (GitHub Pages):
+1) الـ Repository لازم يكون Public.
+2) Settings > Pages > Build and deployment > Source: اختار "GitHub Actions".
+3) ارفع landing/index.html و package.json الجدد وعدّل build.yml، وشغّل Actions > build-apps > Run workflow.
+4) بعد ما يخلص هتلاقي الرابط في Settings > Pages (شكله https://اسمك.github.io/اسم-الريبو/) — ده الرابط اللي تبعته للناس.
