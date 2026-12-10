@@ -1,1 +1,65 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حمّل حاسبة شبلونة الوصلة الجانبية | Download</title>
+<meta name="theme-color" content="#0f2a4a">
+<style>
+  :root{color-scheme:light dark;--bg:#f2f5fa;--card:#fff;--ink:#0f1b2d;--mute:#5a6b85;--line:#d9e1ee;--brand:#1f4fd8;--accent:#f59e0b;--font:'Segoe UI','SF Arabic','Noto Sans Arabic',system-ui,-apple-system,Tahoma,Arial,sans-serif}
+  @media (prefers-color-scheme:dark){:root{--bg:#0a1120;--card:#121c31;--ink:#e8eefb;--mute:#93a4c0;--line:#24324d;--brand:#7b9bff}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(15px,1.4vw + 11px,17px)/1.7 var(--font)}
+  header{background:linear-gradient(135deg,#0f2a4a,#1f4fd8);color:#fff;padding:clamp(24px,6vw,48px) 18px 56px;text-align:center}
+  header h1{margin:0 0 6px;font-size:clamp(1.4rem,4vw,2.2rem)}header p{margin:0;opacity:.9}
+  main{max-width:900px;margin:-34px auto 40px;padding:0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 28px rgba(15,27,45,.08);display:flex;flex-direction:column;gap:8px}
+  .card.rec{outline:3px solid var(--accent)}
+  .ico{font-size:2.2rem}h2{margin:0;font-size:1.15rem}.en{color:var(--mute);font-size:.85rem;margin:0}
+  .btn{display:block;text-align:center;text-decoration:none;font-weight:700;padding:13px 16px;border-radius:12px;background:var(--brand);color:#fff;margin-top:4px}
+  .btn.alt{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}.btn.cta{background:var(--accent);color:#2a1a00}
+  .meta{font-size:.82rem;color:var(--mute)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-top:12px}summary{cursor:pointer;font-weight:700}
+  ol,ul{margin:8px 0 0;padding-inline-start:22px}li{margin:3px 0}
+  .warn{display:none;background:#fff4d6;color:#4a3500;border:1px solid #d9a400;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+  footer{text-align:center;color:var(--mute);font-size:.85rem;padding:0 14px 30px}
+  button.share{font:inherit;font-weight:600;background:transparent;border:1.5px solid var(--line);color:var(--mute);border-radius:12px;padding:8px 16px;cursor:pointer;margin-top:14px}
+</style>
+</head>
+<body>
+<header><h1>حاسبة شبلونة الوصلة الجانبية</h1><p>حمّلها مرة واحدة واستخدمها في أي وقت — بدون إنترنت</p><p style="opacity:.7;font-size:.9rem">Branch Connection Template Calculator — download once, use anytime</p></header>
+<main>
+  <div class="warn" id="warn">الصفحة دي بتشتغل صح لما تتفتح من رابط GitHub Pages بتاعك.</div>
+  <div class="grid">
+    <div class="card" id="cAnd"><div class="ico">📱</div><h2>أندرويد (APK)</h2><p class="en">Android phone / tablet</p>
+      <a class="btn" id="apk" href="#">تحميل APK</a><span class="meta" id="mApk"></span></div>
+    <div class="card" id="cWin"><div class="ico">💻</div><h2>ويندوز (EXE)</h2><p class="en">Windows laptop / PC</p>
+      <a class="btn" id="exe" href="#">تحميل المُثبّت (Setup)</a><a class="btn alt" id="exeP" href="#">نسخة بدون تثبيت (Portable)</a><span class="meta" id="mExe"></span></div>
+    <div class="card" id="cWeb"><div class="ico">🌐</div><h2>على الويب (بدون تحميل)</h2><p class="en">Open in the browser — iPhone / Mac / any device</p>
+      <a class="btn cta" href="./app/">افتح التطبيق الآن</a><span class="meta">ممكن تثبّته على الشاشة الرئيسية من المتصفح.</span></div>
+  </div>
+  <p class="meta" id="ver" style="text-align:center;margin-top:14px"></p>
+  <details><summary>طريقة التثبيت على أندرويد</summary><ol><li>نزّل ملف APK.</li><li>افتحه من الإشعارات أو من فولدر التحميلات.</li><li>لو ظهرت رسالة «مصدر غير معروف» اسمح بالتثبيت من المتصفح أو الملفات.</li><li>لو ظهر تحذير Play Protect اختار «تثبيت على أي حال».</li></ol></details>
+  <details><summary>طريقة التثبيت على ويندوز</summary><ol><li>نزّل ملف Setup وشغّله (أو Portable لو مش عايز تثبيت).</li><li>لو ظهرت شاشة SmartScreen اضغط «More info» ثم «Run anyway».</li></ol></details>
+  <details><summary>على الآيفون / الماك</summary><ul><li>مفيش APK لآيفون. افتح «التطبيق على الويب»، وبعدها Share ثم Add to Home Screen.</li></ul></details>
+  <div style="text-align:center"><button class="share" id="share">🔗 شارك رابط التحميل</button></div>
+</main>
+<footer>الملفات غير موقّعة تجارياً، لذلك قد تظهر تحذيرات أمان عند التثبيت. / Files are not commercially signed; security prompts may appear.</footer>
+<script>
+const host = location.hostname, owner = host.endsWith('github.io') ? host.split('.')[0] : '', repo = location.pathname.split('/')[1] || '';
+const base = owner && repo ? `https://github.com/${owner}/${repo}/releases/latest/download/` : '';
+if (!base) document.getElementById('warn').style.display = 'block';
+const L = {apk: 'SaddleTemplate.apk', exe: 'SaddleTemplate-Setup.exe', exeP: 'SaddleTemplate-Portable.exe'};
+Object.entries(L).forEach(([id, f]) => { document.getElementById(id).href = base ? base + f : '#'; });
+const ua = navigator.userAgent;
+if (/Android/i.test(ua)) document.getElementById('cAnd').classList.add('rec'); else if (/Windows/i.test(ua)) document.getElementById('cWin').classList.add('rec'); else document.getElementById('cWeb').classList.add('rec');
+if (base) fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return; const mb = n => (n / 1048576).toFixed(1) + ' MB', get = n => (j.assets || []).find(a => a.name === n);
+  document.getElementById('ver').textContent = `آخر إصدار: ${j.name || j.tag_name} — ${new Date(j.published_at).toLocaleDateString('ar-EG')}`;
+  if (get(L.apk)) document.getElementById('mApk').textContent = mb(get(L.apk).size);
+  if (get(L.exe)) document.getElementById('mExe').textContent = 'Setup ' + mb(get(L.exe).size) + (get(L.exeP) ? ' · Portable ' + mb(get(L.exeP).size) : '');
+}).catch(() => {});
+document.getElementById('share').onclick = async () => { const data = {title: document.title, url: location.href};
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(location.href); alert('تم نسخ الرابط / Link copied'); } } catch (e) {} };
+</script>
+</body>
+</html>
