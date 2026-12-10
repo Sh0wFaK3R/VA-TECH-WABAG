@@ -1,5 +1,5 @@
 /* Service Worker: يخلي التطبيق يشتغل أوفلاين بعد أول فتح */
-const V = 'sdl-v3', LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const V = 'sdl-v6', LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 self.addEventListener('install', e => e.waitUntil(
   caches.open(V).then(async c => { await c.addAll(LOCAL); try { await c.add(new Request(CDN, {mode: 'cors'})); } catch (_) {} }).then(() => self.skipWaiting())));
